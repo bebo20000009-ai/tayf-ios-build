@@ -12,6 +12,11 @@ struct AppUpdate: Identifiable, Equatable {
 }
 
 enum UpdateCheck {
+    /// iOS has no installable target yet: the shared block only carries an Android .apk, and the builder
+    /// asked for the sheet to stay hidden on iOS until the config grows an iosUrl. Flip this when it does.
+    static let enabled = false
+
+    /// No query string on this URL: tayf-app.pages.dev answers /app-config.json?x=... with the site's HTML.
     static let configURL = URL(string: "https://tayf-app.pages.dev/app-config.json")!
     static let snoozeKey = "tayf.update.snooze"
     static let snoozeSeconds: Double = 24 * 60 * 60
