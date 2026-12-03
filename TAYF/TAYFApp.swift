@@ -7,7 +7,7 @@ struct TAYFApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if session.signedIn { GateView() } else { LoginView() }
+                if session.signedIn || ProcessInfo.processInfo.environment["TAYF_PREVIEW_GATE"] == "1" { GateView() } else { LoginView() }
             }
             .environmentObject(lang)
             .environmentObject(session)
