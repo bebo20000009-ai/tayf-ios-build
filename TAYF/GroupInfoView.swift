@@ -37,7 +37,7 @@ struct GroupInfoView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
-                        Text(title).font(.system(size: 24, weight: .heavy)).foregroundColor(Theme.text).lineLimit(2)
+                        Text(title).font(.cairo(24, "Cairo-ExtraBold")).foregroundColor(Theme.text).lineLimit(2)
                         Spacer()
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").foregroundColor(Theme.muted)
@@ -45,7 +45,7 @@ struct GroupInfoView: View {
                         }
                     }
 
-                    Text("\(members.count)").font(.system(size: 13, weight: .medium)).foregroundColor(Theme.muted)
+                    Text("\(members.count)").font(.cairo(13, "Cairo-Regular")).foregroundColor(Theme.muted)
                     VStack(spacing: 0) {
                         if loading { ProgressView().tint(.white).padding(.vertical, 20) }
                         ForEach(Array(members.enumerated()), id: \.element.id) { i, m in
@@ -55,13 +55,13 @@ struct GroupInfoView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
                                         Text(m.displayName.isEmpty ? m.username : m.displayName)
-                                            .font(.system(size: 15, weight: .semibold)).foregroundColor(Theme.text)
+                                            .font(.cairo(15, "Cairo-Bold")).foregroundColor(Theme.text)
                                         if m.id == API.userId() {
-                                            Text(lang.t("you")).font(.system(size: 11)).foregroundColor(Theme.accent)
+                                            Text(lang.t("you")).font(.cairo(11)).foregroundColor(Theme.accent)
                                         }
                                     }
                                     if !m.username.isEmpty {
-                                        Text("@" + m.username).font(.system(size: 12)).foregroundColor(Theme.muted)
+                                        Text("@" + m.username).font(.cairo(12)).foregroundColor(Theme.muted)
                                     }
                                 }
                                 Spacer()
@@ -71,10 +71,10 @@ struct GroupInfoView: View {
                     }.glassPanel()
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(lang.t("inviteToGroup")).font(.system(size: 15, weight: .semibold)).foregroundColor(Theme.text)
-                        Text(lang.t("qrExplainer")).font(.system(size: 12)).foregroundColor(Theme.muted)
+                        Text(lang.t("inviteToGroup")).font(.cairo(15, "Cairo-Bold")).foregroundColor(Theme.text)
+                        Text(lang.t("qrExplainer")).font(.cairo(12)).foregroundColor(Theme.muted)
                         if let l = link {
-                            Text(lang.t("inviteLinkLabel")).font(.system(size: 12)).foregroundColor(Theme.muted)
+                            Text(lang.t("inviteLinkLabel")).font(.cairo(12)).foregroundColor(Theme.muted)
                             Text(l).font(.system(size: 13, design: .monospaced)).foregroundColor(Theme.text)
                                 .textSelection(.enabled)
                             HStack(spacing: 10) {
@@ -82,26 +82,26 @@ struct GroupInfoView: View {
                                     UIPasteboard.general.string = l
                                     copied = true
                                 } label: {
-                                    Text(lang.t("copyMessage")).font(.system(size: 14, weight: .medium))
+                                    Text(lang.t("copyMessage")).font(.cairo(14, "Cairo-Regular"))
                                         .foregroundColor(copied ? Theme.navChat : Theme.accent)
                                         .frame(maxWidth: .infinity).frame(height: 42)
                                         .background(Theme.panel).clipShape(Capsule())
                                 }
                                 if let u = URL(string: l) {
                                     ShareLink(item: u) {
-                                        Text(lang.t("shareInvite")).font(.system(size: 14, weight: .medium))
+                                        Text(lang.t("shareInvite")).font(.cairo(14, "Cairo-Regular"))
                                             .foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 42)
                                             .background(Theme.accent).clipShape(Capsule())
                                     }
                                 }
                             }
                         } else if linkFailed {
-                            Text(lang.t("linkBrokenBody")).font(.system(size: 12)).foregroundColor(Color(hex: 0xFF6B6B))
+                            Text(lang.t("linkBrokenBody")).font(.cairo(12)).foregroundColor(Color(hex: 0xFF6B6B))
                         }
                         if link == nil {
                             Button { Task { await createLink() } } label: {
                                 Text(creating ? lang.t("loadingInvite") : lang.t("inviteToGroup"))
-                                    .font(.system(size: 15, weight: .semibold)).foregroundColor(.black)
+                                    .font(.cairo(15, "Cairo-Bold")).foregroundColor(.black)
                                     .frame(maxWidth: .infinity).frame(height: 46)
                                     .background(Theme.accent).clipShape(Capsule())
                             }
@@ -113,14 +113,14 @@ struct GroupInfoView: View {
                     if isGroup && !isOwner {
                         VStack(alignment: .leading, spacing: 10) {
                             if left {
-                                Text(lang.t("leftGroup")).font(.system(size: 14, weight: .medium)).foregroundColor(Theme.navChat)
+                                Text(lang.t("leftGroup")).font(.cairo(14, "Cairo-Regular")).foregroundColor(Theme.navChat)
                             }
                             if let e = leaveErr {
-                                Text(e).font(.system(size: 13)).foregroundColor(Color(hex: 0xFF6B6B))
+                                Text(e).font(.cairo(13)).foregroundColor(Color(hex: 0xFF6B6B))
                             }
                             Button { askLeave = true } label: {
                                 Text(leaving ? lang.t("loadingDots") : lang.t("leaveGroup"))
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.cairo(15, "Cairo-Bold"))
                                     .foregroundColor(Color(hex: 0xFF6B6B))
                                     .frame(maxWidth: .infinity).frame(height: 46)
                                     .background(Theme.panel).clipShape(Capsule())
