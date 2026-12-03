@@ -41,6 +41,10 @@ enum API {
         return (try? JSONSerialization.jsonObject(with: d) as? [[String: Any]]) ?? []
     }
     @discardableResult
+    static func patch(_ path: String, _ body: [String: Any]) async throws -> Data {
+        try await request("/rest/v1/" + path, method: "PATCH", body: body, prefer: "return=representation")
+    }
+    @discardableResult
     static func rpc(_ name: String, _ args: [String: Any]) async throws -> Data {
         try await request("/rest/v1/rpc/" + name, method: "POST", body: args)
     }
