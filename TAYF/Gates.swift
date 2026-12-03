@@ -99,11 +99,11 @@ struct AttestationView: View {
                     .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity)
                     .environment(\.locale, Locale(identifier: "en_US"))
                 Toggle(isOn: $agreed) {
-                    Text(lang.t("ageAttest")).foregroundColor(Theme.text).font(.system(size: 15))
+                    Text(lang.t("ageAttest")).foregroundColor(Theme.text).font(.cairo(15))
                 }.tint(Theme.accent)
-                if failed { Text(lang.t("attestFailed")).foregroundColor(.red).font(.system(size: 14)) }
+                if failed { Text(lang.t("attestFailed")).foregroundColor(.red).font(.cairo(14)) }
                 Button(action: submit) {
-                    Text(lang.t("continueStr")).font(.system(size: 17, weight: .semibold))
+                    Text(lang.t("continueStr")).font(.cairo(17, "Cairo-Bold"))
                         .foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 52)
                         .background(agreed ? Color.white : Color.white.opacity(0.35))
                         .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
@@ -141,13 +141,13 @@ struct UsernameView: View {
     var body: some View {
         Splash {
             VStack(alignment: .leading, spacing: 14) {
-                Text(lang.t("usernameLabel")).foregroundColor(Theme.text).font(.system(size: 22, weight: .bold))
+                Text(lang.t("usernameLabel")).foregroundColor(Theme.text).font(.cairo(22, "Cairo-Bold"))
                 TextField("", text: $name).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .padding(14).foregroundColor(Theme.text).glassPanel()
-                Text(lang.t("usernameRules")).foregroundColor(Theme.muted).font(.system(size: 13))
-                if let e = errText { Text(e).foregroundColor(.red).font(.system(size: 14)) }
+                Text(lang.t("usernameRules")).foregroundColor(Theme.muted).font(.cairo(13))
+                if let e = errText { Text(e).foregroundColor(.red).font(.cairo(14)) }
                 Button(action: submit) {
-                    Text(lang.t("continueStr")).font(.system(size: 17, weight: .semibold))
+                    Text(lang.t("continueStr")).font(.cairo(17, "Cairo-Bold"))
                         .foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 52)
                         .background(valid ? Color.white : Color.white.opacity(0.35))
                         .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
@@ -182,7 +182,7 @@ struct ProfileGateView: View {
         Splash {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(lang.t("gateBody")).foregroundColor(Theme.text).font(.system(size: 15))
+                    Text(lang.t("gateBody")).foregroundColor(Theme.text).font(.cairo(15))
                     Button { picking = true } label: {
                         ZStack {
                             Circle().fill(Theme.panel).frame(width: 92, height: 92)
@@ -201,18 +201,18 @@ struct ProfileGateView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                     if avatar == nil && !uploading {
-                        Text(lang.t("gatePhotoNeeded")).foregroundColor(Theme.muted).font(.system(size: 13))
+                        Text(lang.t("gatePhotoNeeded")).foregroundColor(Theme.muted).font(.cairo(13))
                     }
 
-                    Text(lang.t("genderLabel")).foregroundColor(Theme.muted).font(.system(size: 13))
+                    Text(lang.t("genderLabel")).foregroundColor(Theme.muted).font(.cairo(13))
                     HStack(spacing: 8) {
                         FilterChip(text: lang.t("male"), on: gender == "male") { gender = "male" }
                         FilterChip(text: lang.t("female"), on: gender == "female") { gender = "female" }
                         Spacer()
                     }
-                    if let e = errText { Text(e).foregroundColor(.red).font(.system(size: 14)) }
+                    if let e = errText { Text(e).foregroundColor(.red).font(.cairo(14)) }
                     Button(action: submit) {
-                        Text(busy ? lang.t("saving") : lang.t("save")).font(.system(size: 17, weight: .semibold))
+                        Text(busy ? lang.t("saving") : lang.t("save")).font(.cairo(17, "Cairo-Bold"))
                             .foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 52)
                             .background(avatar != nil && !gender.isEmpty ? Color.white : Color.white.opacity(0.35))
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
