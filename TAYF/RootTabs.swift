@@ -39,16 +39,18 @@ struct RootTabs: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
                 if tab == .discover { DiscoverHeader() }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        if tab != .discover {
+                if tab == .discover {
+                    DiscoverView()
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
                             Text(lang.t(tab.key)).font(.system(size: 34, weight: .heavy))
                                 .foregroundColor(Theme.text)
+                            Text("…").foregroundColor(Theme.muted).padding().glassPanel()
                         }
-                        Text("…").foregroundColor(Theme.muted).padding().glassPanel()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
                 }
             }
             LiquidNav(selected: $tab)
