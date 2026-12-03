@@ -1,6 +1,10 @@
 import SwiftUI
 import UIKit
 
+extension Notification.Name {
+    static let tayfGroupsChanged = Notification.Name("tayf.groups.changed")
+}
+
 struct GroupMember: Identifiable {
     let id: String
     let displayName: String
@@ -12,6 +16,8 @@ struct GroupInfoView: View {
     @Environment(\.dismiss) private var dismiss
     let groupId: String
     let title: String
+    var isGroup: Bool = true
+    var onLeft: (() -> Void)? = nil
 
     @State private var members: [GroupMember] = []
     @State private var loading = true
@@ -19,6 +25,11 @@ struct GroupInfoView: View {
     @State private var creating = false
     @State private var linkFailed = false
     @State private var copied = false
+    @State private var askLeave = ProcessInfo.processInfo.environment["TAYF_PREVIEW_LEAVE"] == "1"
+    @State private var leaving = false
+    @State private var left = false
+    @State private var leaveErr: String?
+    @State private var isOwner = false
 
     var body: some View {
         ZStack {
@@ -98,11 +109,39 @@ struct GroupInfoView: View {
                         }
                     }
                     .padding(14).glassPanel()
+
+                    if isGroup && !isOwner {
+                        VStack(alignment: .leading, spacing: 10) {
+                            if left {
+                                Text(lang.t("leftGroup")).font(.system(size: 14, weight: .medium)).foregroundColor(Theme.navChat)
+                            }
+                            if let e = leaveErr {
+                                Text(e).font(.system(size: 13)).foregroundColor(Color(hex: 0xFF6B6B))
+                            }
+                            Button { askLeave = true } label: {
+                                Text(leaving ? lang.t("loadingDots") : lang.t("leaveGroup"))
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundColor(Color(hex: 0xFF6B6B))
+                                    .frame(maxWidth: .infinity).frame(height: 46)
+                                    .background(Theme.panel).clipShape(Capsule())
+                                    .overlay(Capsule().stroke(Theme.hairline, lineWidth: 1))
+                            }
+                            .disabled(leaving || left)
+                            .opacity(leaving || left ? 0.6 : 1)
+                        }
+                        .padding(14).glassPanel()
+                    }
                 }
                 .padding(20)
             }
         }
         .environment(\.layoutDirection, lang.isArabic ? .rightToLeft : .leftToRight)
+        .confirmationDialog(lang.t("leaveGroup"), isPresented: $askLeave, titleVisibility: .visible) {
+            Button(lang.t("leaveGroupConfirm"), role: .destructive) { Task { await leave() } }
+            Button(lang.t("cancel"), role: .cancel) {}
+        } message: {
+            Text(lang.t("leaveGroupConfirmBody"))
+        }
         .task { await load() }
     }
 
@@ -114,6 +153,10 @@ struct GroupInfoView: View {
             loading = false
             return
         }
+        if let g = try? await API.get("social_groups?select=id,owner_id&id=eq.\(groupId)"),
+           let row = g.first, let owner = row["owner_id"] as? String {
+            isOwner = (owner == API.userId())
+        }
         let d = try? await API.rpc("group_member_profiles", ["p_group": groupId])
         let rows = (try? JSONSerialization.jsonObject(with: d ?? Data()) as? [[String: Any]]) ?? []
         members = rows.compactMap { r in
@@ -122,6 +165,31 @@ struct GroupInfoView: View {
             return GroupMember(id: uid, displayName: r["display_name"] as? String ?? "", username: r["username"] as? String ?? "")
         }
         loading = false
+    }
+
+    private func leave() async {
+        leaving = true; leaveErr = nil
+        if Preview.on {
+            left = true; leaving = false
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            dismiss()
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            onLeft?()
+            return
+        }
+        do {
+            try await API.rpc("social_leave_group", ["g": groupId])
+            left = true
+            leaving = false
+            NotificationCenter.default.post(name: .tayfGroupsChanged, object: nil)
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            dismiss()
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            onLeft?()
+        } catch {
+            leaveErr = lang.t("leaveGroupFailed")
+            leaving = false
+        }
     }
 
     private func createLink() async {
