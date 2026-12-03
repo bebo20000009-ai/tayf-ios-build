@@ -2,6 +2,8 @@ import SwiftUI
 
 struct LoginView: View {
     @EnvironmentObject var lang: Lang
+    @EnvironmentObject var session: Session
+    @StateObject private var auth = AuthService()
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
@@ -15,13 +17,14 @@ struct LoginView: View {
                 Text(lang.t("appName")).font(.system(size: 44, weight: .heavy))
                     .foregroundColor(Theme.text)
                 Spacer()
-                Button(action: {}) {
+                Button(action: { auth.signIn(session: session) }) {
                     Text(lang.t("googleCta")).font(.system(size: 17, weight: .semibold))
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity).frame(height: 54)
                         .background(Color.white)
                         .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
                 }
+                .disabled(auth.busy)
                 .padding(.horizontal, 24).padding(.bottom, 40)
             }
         }
