@@ -24,8 +24,8 @@ struct SupportView: View {
             VStack(spacing: 0) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(lang.t("supportTitle")).font(.system(size: 22, weight: .heavy)).foregroundColor(Theme.text)
-                        Text(lang.t("supportSubtitle")).font(.system(size: 11)).foregroundColor(Theme.muted).lineLimit(2)
+                        Text(lang.t("supportTitle")).font(.cairo(22, "Cairo-ExtraBold")).foregroundColor(Theme.text)
+                        Text(lang.t("supportSubtitle")).font(.cairo(11)).foregroundColor(Theme.muted).lineLimit(2)
                     }
                     Spacer()
                     Button { dismiss() } label: {
@@ -40,18 +40,18 @@ struct SupportView: View {
                         LazyVStack(alignment: .leading, spacing: 8) {
                             if loading { ProgressView().tint(.white).padding(.top, 30) }
                             else if failed {
-                                Text(lang.t("supportLoadError")).font(.system(size: 13)).foregroundColor(Color(hex: 0xFF6B6B))
+                                Text(lang.t("supportLoadError")).font(.cairo(13)).foregroundColor(Color(hex: 0xFF6B6B))
                             } else if msgs.isEmpty {
-                                Text(lang.t("supportEmptyHint")).font(.system(size: 13)).foregroundColor(Theme.muted).padding(.top, 30)
+                                Text(lang.t("supportEmptyHint")).font(.cairo(13)).foregroundColor(Theme.muted).padding(.top, 30)
                             }
                             ForEach(msgs) { m in
                                 let mine = m.sender == "user"
                                 HStack {
                                     if mine { Spacer(minLength: 40) }
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(m.body).font(.system(size: 15)).foregroundColor(Theme.text)
+                                        Text(m.body).font(.cairo(15)).foregroundColor(Theme.text)
                                         if let d = m.at {
-                                            Text(ChatsView.short(d, lang.isArabic)).font(.system(size: 11)).foregroundColor(Theme.muted)
+                                            Text(ChatsView.short(d, lang.isArabic)).font(.cairo(11)).foregroundColor(Theme.muted)
                                         }
                                     }
                                     .padding(.horizontal, 12).padding(.vertical, 9)
