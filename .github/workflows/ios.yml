@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -55,3 +57,9 @@ jobs:
         with:
           name: TAYF-unsigned-ipa
           path: build/TAYF-unsigned.ipa
+      - name: Publish screenshots to shots branch
+        run: |
+          git config user.name ci && git config user.email ci@example.com
+          git checkout --orphan shots && git rm -rf . -q
+          cp $GITHUB_WORKSPACE/shots/*.png . 
+          git add *.png && git commit -qm "screenshots" && git push -f origin shots
