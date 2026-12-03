@@ -1,0 +1,70 @@
+name: Build unsigned iOS IPA (SwiftUI)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate skeleton sources
+        run: |
+          mkdir -p TAYF
+          cat > TAYF/TAYFApp.swift <<'SWIFT'
+          import SwiftUI
+          @main
+          struct TAYFApp: App {
+              var body: some Scene { WindowGroup { ContentView() } }
+          }
+          SWIFT
+          cat > TAYF/ContentView.swift <<'SWIFT'
+          import SwiftUI
+          struct ContentView: View {
+              var body: some View {
+                  ZStack {
+                      Color.black.ignoresSafeArea()
+                      VStack(spacing: 12) {
+                          Text("طيف").font(.system(size: 56, weight: .bold)).foregroundColor(.white)
+                          Text("TAYF").foregroundColor(.gray)
+                      }
+                  }
+              }
+          }
+          SWIFT
+          cat > project.yml <<'YML'
+          name: TAYF
+          options:
+            bundleIdPrefix: com.tayf
+            deploymentTarget:
+              iOS: "16.0"
+          targets:
+            TAYF:
+              type: application
+              platform: iOS
+              sources: [TAYF]
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.tayf.app
+                  PRODUCT_NAME: TAYF
+                  MARKETING_VERSION: 1.0.0
+                  CURRENT_PROJECT_VERSION: 1
+                  GENERATE_INFOPLIST_FILE: YES
+                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                  INFOPLIST_KEY_CFBundleDisplayName: TAYF
+                  TARGETED_DEVICE_FAMILY: "1,2"
+          YML
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build unsigned archive
+        run: |
+          xcodebuild -project TAYF.xcodeproj -scheme TAYF -configuration Release \
+            -sdk iphoneos -archivePath $PWD/build/TAYF.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive
+      - name: Package IPA
+        run: |
+          cd build && mkdir Payload && cp -R TAYF.xcarchive/Products/Applications/TAYF.app Payload/
+          zip -qry TAYF-unsigned.ipa Payload && ls -la TAYF-unsigned.ipa && unzip -l TAYF-unsigned.ipa | tail -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TAYF-unsigned-ipa
+          path: build/TAYF-unsigned.ipa
