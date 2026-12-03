@@ -35,12 +35,13 @@ struct RootTabs: View {
     @State private var tab: Tab = Tab(rawValue: Int(ProcessInfo.processInfo.environment["TAYF_PREVIEW_TAB"] ?? "") ?? 1) ?? .discover   // Discover (1) is the default tab
     @State private var showProfile = ProcessInfo.processInfo.environment["TAYF_PREVIEW_PROFILE"] == "1"
     @State private var showDash = ProcessInfo.processInfo.environment["TAYF_PREVIEW_DASH"] == "1"
+    @State private var showInvites = ProcessInfo.processInfo.environment["TAYF_PREVIEW_INVITES"] == "1"
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
-                if tab == .discover { DiscoverHeader(onProfile: { showProfile = true }) }
+                if tab == .discover { DiscoverHeader(onProfile: { showProfile = true }, onBell: { showInvites = true }) }
                 switch tab {
                 case .discover: DiscoverView()
                 case .myOutings: MyOutingsView()
@@ -54,17 +55,21 @@ struct RootTabs: View {
         }
         .fullScreenCover(isPresented: $showProfile) { ProfileView() }
         .fullScreenCover(isPresented: $showDash) { DashboardView() }
+        .sheet(isPresented: $showInvites) { InvitesView() }
     }
 }
 
 struct DiscoverHeader: View {
     @EnvironmentObject var lang: Lang
     var onProfile: () -> Void
+    var onBell: () -> Void
     var body: some View {
         HStack {
             Text(lang.t("discover")).font(.system(size: 34, weight: .heavy)).foregroundColor(Theme.text)
             Spacer()
-            Image(systemName: "bell").foregroundColor(Theme.muted)
+            Button(action: onBell) {
+                Image(systemName: "bell").foregroundColor(Theme.muted)
+            }
             Button(action: onProfile) {
                 Circle().fill(Theme.panel).frame(width: 34, height: 34)
                     .overlay(Circle().stroke(Theme.hairline, lineWidth: 1))
