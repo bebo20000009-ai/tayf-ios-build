@@ -39,11 +39,11 @@ struct ProfileView: View {
                     }.glassPanel()
 
                     VStack(spacing: 0) {
-                        Row(title: lang.t("legalGuidelines"), chevron: true) { open("https://tayf-preview.pages.dev/legal") }
+                        Row(title: lang.t("legalGuidelines"), chevron: true) { open("https://gettayf.pages.dev/legal#guidelines") }
                         Divider().background(Theme.hairline)
-                        Row(title: lang.t("legalTerms"), chevron: true) { open("https://tayf-preview.pages.dev/terms") }
+                        Row(title: lang.t("legalTerms"), chevron: true) { open("https://gettayf.pages.dev/legal#terms") }
                         Divider().background(Theme.hairline)
-                        Row(title: lang.t("legalPrivacy"), chevron: true) { open("https://tayf-preview.pages.dev/privacy") }
+                        Row(title: lang.t("legalPrivacy"), chevron: true) { open("https://gettayf.pages.dev/legal#privacy") }
                     }.glassPanel()
 
                     Button { session.signOut(); dismiss() } label: {
