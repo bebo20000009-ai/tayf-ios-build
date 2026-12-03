@@ -14,11 +14,11 @@ struct LoginView: View {
                 Spacer()
                 Image("Mascot").resizable().scaledToFit().frame(width: 150, height: 150)
                     .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                Text(lang.t("appName")).font(.system(size: 44, weight: .heavy))
+                Text(lang.t("appName")).font(.cairo(44, "Cairo-ExtraBold"))
                     .foregroundColor(Theme.text)
                 Spacer()
                 Button(action: { auth.signIn(session: session) }) {
-                    Text(lang.t("googleCta")).font(.system(size: 17, weight: .semibold))
+                    Text(lang.t("googleCta")).font(.cairo(17, "Cairo-Bold"))
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity).frame(height: 54)
                         .background(Color.white)
