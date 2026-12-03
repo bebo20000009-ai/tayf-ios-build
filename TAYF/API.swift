@@ -55,6 +55,20 @@ enum API {
         } catch let e as APIError { throw e } catch { throw APIError.network }
     }
 
+    /// true = present, false = definitively missing (404), nil = unknown (network, permission, anything else).
+    static func avatarExists(_ path: String) async -> Bool? {
+        guard let url = URL(string: Config.supabaseURL + "/storage/v1/object/authenticated/" + path) else { return nil }
+        var r = URLRequest(url: url)
+        r.timeoutInterval = 20
+        r.setValue(Config.anonKey, forHTTPHeaderField: "apikey")
+        r.setValue("Bearer " + (token ?? Config.anonKey), forHTTPHeaderField: "Authorization")
+        guard let (_, resp) = try? await URLSession.shared.data(for: r) else { return nil }
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 200 { return true }
+        if code == 404 { return false }
+        return nil
+    }
+
     static func imageData(_ path: String) async -> Data? {
         guard let url = URL(string: Config.supabaseURL + "/storage/v1/object/authenticated/" + path) else { return nil }
         var r = URLRequest(url: url)
