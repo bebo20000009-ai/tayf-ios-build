@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage("notif_outings") private var notifOutings = true
     @AppStorage("notif_invites") private var notifInvites = true
     @State private var copied = false
+    @State private var showDash = false
 
     private var inviteID: String { Preview.on ? "00000000-0000-4000-8000-000000000000" : (API.userId() ?? "") }
 
@@ -39,6 +40,10 @@ struct SettingsView: View {
                         Row(title: lang.t("appearanceDark"), selected: true) {}
                     }.glassPanel()
 
+                    VStack(spacing: 0) {
+                        Row(title: lang.t("ownerDashboard"), chevron: true) { showDash = true }
+                    }.glassPanel()
+
                     Text(lang.t("inviteIdTitle")).font(.system(size: 13, weight: .medium)).foregroundColor(Theme.muted)
                     VStack(alignment: .leading, spacing: 10) {
                         Text(inviteID).font(.system(size: 14, design: .monospaced)).foregroundColor(Theme.text)
@@ -60,6 +65,7 @@ struct SettingsView: View {
                 .padding(20)
             }
         }
+        .sheet(isPresented: $showDash) { DashboardView() }
     }
 }
 
