@@ -7,7 +7,7 @@ enum Preview {
 struct ScreenTitle: View {
     let text: String
     var body: some View {
-        Text(text).font(.system(size: 34, weight: .heavy)).foregroundColor(Theme.text)
+        Text(text).font(.cairo(34, "Cairo-ExtraBold")).foregroundColor(Theme.text)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -19,7 +19,7 @@ struct Avatar: View {
         Circle().fill(Theme.myBubble.opacity(0.6)).frame(width: size, height: size)
             .overlay(Circle().stroke(Theme.hairline, lineWidth: 1))
             .overlay(Text(String(name.prefix(1)).uppercased())
-                .font(.system(size: size * 0.4, weight: .bold)).foregroundColor(Theme.text))
+                .font(.cairo(size * 0.4, "Cairo-Bold")).foregroundColor(Theme.text))
     }
 }
 
