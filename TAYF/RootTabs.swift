@@ -45,14 +45,7 @@ struct RootTabs: View {
                 case .myOutings: MyOutingsView()
                 case .chats: ChatsView()
                 case .search: SearchView()
-                case .forYou:
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            ScreenTitle(text: lang.t("forYou"))
-                            Text("…").foregroundColor(Theme.muted).padding().glassPanel()
-                        }
-                        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
-                    }
+                case .forYou: FeedView()
                 }
             }
             LiquidNav(selected: $tab)
