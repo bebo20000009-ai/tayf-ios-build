@@ -82,7 +82,7 @@ struct DiscoverHeader: View {
     var badge: Int = 0
     var body: some View {
         HStack {
-            Text(lang.t("discover")).font(.system(size: 34, weight: .heavy)).foregroundColor(Theme.text)
+            Text(lang.t("discover")).font(.cairo(34, "Cairo-ExtraBold")).foregroundColor(Theme.text)
             Spacer()
             Button(action: onBell) {
                 ZStack(alignment: .topTrailing) {
