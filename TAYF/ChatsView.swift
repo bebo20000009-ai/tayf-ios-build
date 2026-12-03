@@ -64,6 +64,7 @@ struct ChatsView: View {
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
         }
         .refreshable { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .tayfGroupsChanged)) { _ in Task { await load() } }
         .task { await load() }
         .fullScreenCover(item: $open) { r in
             ChatView(groupId: r.id, title: r.title, isGroup: r.kind != "dm")
