@@ -70,9 +70,9 @@ struct ChatView: View {
                 Image(systemName: "chevron.backward").foregroundColor(Theme.text).font(.system(size: 18, weight: .semibold))
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.system(size: 17, weight: .semibold)).foregroundColor(Theme.text).lineLimit(1)
+                Text(title).font(.cairo(17, "Cairo-Bold")).foregroundColor(Theme.text).lineLimit(1)
                 if !isGroup {
-                    Text(lang.t("directConversation")).font(.system(size: 12)).foregroundColor(Theme.muted)
+                    Text(lang.t("directConversation")).font(.cairo(12)).foregroundColor(Theme.muted)
                 }
             }
             Spacer()
@@ -95,13 +95,13 @@ struct ChatView: View {
                 if let rid = m.replyTo {
                     HStack(spacing: 6) {
                         Rectangle().fill(Theme.accent).frame(width: 2)
-                        Text(originalBody(rid)).font(.system(size: 12)).foregroundColor(Theme.muted).lineLimit(1)
+                        Text(originalBody(rid)).font(.cairo(12)).foregroundColor(Theme.muted).lineLimit(1)
                     }
                     .padding(.vertical, 2)
                 }
                 content(m)
                 HStack(spacing: 6) {
-                    if let d = m.at { Text(ChatsView.short(d, lang.isArabic)).font(.system(size: 11)).foregroundColor(Theme.muted) }
+                    if let d = m.at { Text(ChatsView.short(d, lang.isArabic)).font(.cairo(11)).foregroundColor(Theme.muted) }
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 9)
@@ -141,7 +141,7 @@ struct ChatView: View {
                 Text(lang.t("attachContact")).foregroundColor(Theme.text)
             }
         default:
-            Text(m.body).font(.system(size: 15)).foregroundColor(Theme.text)
+            Text(m.body).font(.cairo(15)).foregroundColor(Theme.text)
         }
     }
 
@@ -151,8 +151,8 @@ struct ChatView: View {
                 HStack(spacing: 8) {
                     Rectangle().fill(Theme.accent).frame(width: 2, height: 26)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(lang.t("replyingTo")).font(.system(size: 11)).foregroundColor(Theme.muted)
-                        Text(originalBody(r.id)).font(.system(size: 12)).foregroundColor(Theme.text).lineLimit(1)
+                        Text(lang.t("replyingTo")).font(.cairo(11)).foregroundColor(Theme.muted)
+                        Text(originalBody(r.id)).font(.cairo(12)).foregroundColor(Theme.text).lineLimit(1)
                     }
                     Spacer()
                     Button { replyTarget = nil } label: {
@@ -162,11 +162,11 @@ struct ChatView: View {
                 .padding(.horizontal, 14).padding(.vertical, 6)
             }
             if failed {
-                Text(lang.t("sendFailed")).font(.system(size: 12)).foregroundColor(Color(hex: 0xFF6B6B))
+                Text(lang.t("sendFailed")).font(.cairo(12)).foregroundColor(Color(hex: 0xFF6B6B))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 4)
             }
             if let e = locErr {
-                Text(e).font(.system(size: 12)).foregroundColor(Color(hex: 0xFF6B6B))
+                Text(e).font(.cairo(12)).foregroundColor(Color(hex: 0xFF6B6B))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 4)
             }
             HStack(spacing: 10) {
@@ -183,7 +183,7 @@ struct ChatView: View {
                 .disabled(locating)
                 Button { Task { await send() } } label: {
                     Image(systemName: "paperplane.fill")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.cairo(16, "Cairo-Bold"))
                         .foregroundColor(.black)
                         .frame(width: 40, height: 40)
                         .background(Theme.accent).clipShape(Circle())
