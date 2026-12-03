@@ -9,7 +9,7 @@ final class Session: ObservableObject {
         if ProcessInfo.processInfo.environment["TAYF_PREVIEW_HOME"] == "1" { signedIn = true }
         else { signedIn = Keychain.read("access_token") != nil }
     }
-    func signOut() { Keychain.delete("access_token"); signedIn = false }
+    func signOut() { Keychain.delete("access_token"); Keychain.delete("refresh_token"); signedIn = false }
 }
 
 enum Keychain {
