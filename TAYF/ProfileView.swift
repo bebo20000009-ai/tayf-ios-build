@@ -28,7 +28,7 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
-                        Text(lang.t("profileTitle")).font(.system(size: 34, weight: .heavy)).foregroundColor(Theme.text)
+                        Text(lang.t("profileTitle")).font(.cairo(34, "Cairo-ExtraBold")).foregroundColor(Theme.text)
                         Spacer()
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").foregroundColor(Theme.muted)
@@ -52,9 +52,9 @@ struct ProfileView: View {
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(displayName.isEmpty ? lang.t("account") : displayName)
-                                .font(.system(size: 20, weight: .bold)).foregroundColor(Theme.text)
+                                .font(.cairo(20, "Cairo-Bold")).foregroundColor(Theme.text)
                             if !savedUsername.isEmpty {
-                                Text("@" + savedUsername).font(.system(size: 14)).foregroundColor(Theme.muted)
+                                Text("@" + savedUsername).font(.cairo(14)).foregroundColor(Theme.muted)
                             }
                         }
                         Spacer()
@@ -62,26 +62,26 @@ struct ProfileView: View {
                     .padding(14).glassPanel()
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(lang.t("displayNameLabel")).font(.system(size: 13, weight: .medium)).foregroundColor(Theme.muted)
+                        Text(lang.t("displayNameLabel")).font(.cairo(13, "Cairo-Regular")).foregroundColor(Theme.muted)
                         TextField(lang.t("displayNameLabel"), text: $displayName)
                             .textInputAutocapitalization(.words).autocorrectionDisabled()
                             .foregroundColor(Theme.text).padding(12)
                             .background(Theme.panel).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                         HStack {
-                            Text(lang.t("usernameLabel")).font(.system(size: 13, weight: .medium)).foregroundColor(Theme.muted)
+                            Text(lang.t("usernameLabel")).font(.cairo(13, "Cairo-Regular")).foregroundColor(Theme.muted)
                             Spacer()
-                            if handleState == 1 { Text(lang.t("handleChecking")).font(.system(size: 12)).foregroundColor(Theme.muted) }
-                            if handleState == 2 { Text(lang.t("handleFree")).font(.system(size: 12)).foregroundColor(Theme.navChat) }
-                            if handleState == 3 { Text(lang.t("handleTaken")).font(.system(size: 12)).foregroundColor(Color(hex: 0xFF6B6B)) }
+                            if handleState == 1 { Text(lang.t("handleChecking")).font(.cairo(12)).foregroundColor(Theme.muted) }
+                            if handleState == 2 { Text(lang.t("handleFree")).font(.cairo(12)).foregroundColor(Theme.navChat) }
+                            if handleState == 3 { Text(lang.t("handleTaken")).font(.cairo(12)).foregroundColor(Color(hex: 0xFF6B6B)) }
                         }
                         TextField(lang.t("usernameLabel"), text: $username)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .foregroundColor(Theme.text).padding(12)
                             .background(Theme.panel).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        Text(lang.t("usernameRules")).font(.system(size: 12)).foregroundColor(Theme.muted)
+                        Text(lang.t("usernameRules")).font(.cairo(12)).foregroundColor(Theme.muted)
 
-                        Text(lang.t("genderLabel")).font(.system(size: 13, weight: .medium)).foregroundColor(Theme.muted)
+                        Text(lang.t("genderLabel")).font(.cairo(13, "Cairo-Regular")).foregroundColor(Theme.muted)
                         HStack(spacing: 8) {
                             FilterChip(text: lang.t("male"), on: gender == "male") { gender = "male" }
                             FilterChip(text: lang.t("female"), on: gender == "female") { gender = "female" }
@@ -89,12 +89,12 @@ struct ProfileView: View {
                         }
 
                         if !notice.isEmpty {
-                            Text(lang.t(notice)).font(.system(size: 13)).foregroundColor(Theme.accent)
+                            Text(lang.t(notice)).font(.cairo(13)).foregroundColor(Theme.accent)
                         }
 
                         Button { Task { await save() } } label: {
                             Text(saving ? lang.t("saving") : lang.t("save"))
-                                .font(.system(size: 17, weight: .semibold)).foregroundColor(.black)
+                                .font(.cairo(17, "Cairo-Bold")).foregroundColor(.black)
                                 .frame(maxWidth: .infinity).frame(height: 48)
                                 .background(Theme.accent).clipShape(Capsule())
                         }
@@ -123,7 +123,7 @@ struct ProfileView: View {
                     }.glassPanel()
 
                     Button { session.signOut(); dismiss() } label: {
-                        Text(lang.t("signOut")).font(.system(size: 17, weight: .semibold))
+                        Text(lang.t("signOut")).font(.cairo(17, "Cairo-Bold"))
                             .foregroundColor(Color(hex: 0xFF6B6B)).frame(maxWidth: .infinity).frame(height: 52)
                             .glassPanel()
                     }
@@ -250,7 +250,7 @@ struct Row: View {
     var body: some View {
         Button(action: action) {
             HStack {
-                Text(title).foregroundColor(Theme.text).font(.system(size: 16))
+                Text(title).foregroundColor(Theme.text).font(.cairo(16))
                 Spacer()
                 if selected { Image(systemName: "checkmark").foregroundColor(Theme.accent) }
                 if chevron { Image(systemName: "chevron.forward").foregroundColor(Theme.muted).font(.system(size: 13)) }
