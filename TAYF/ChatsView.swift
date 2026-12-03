@@ -48,12 +48,12 @@ struct ChatsView: View {
                         HStack(spacing: 12) {
                             Avatar(name: r.title)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(r.title).font(.system(size: 16, weight: .semibold)).foregroundColor(Theme.text).lineLimit(1)
-                                Text(r.lastBody).font(.system(size: 14)).foregroundColor(Theme.muted).lineLimit(1)
+                                Text(r.title).font(.cairo(16, "Cairo-Bold")).foregroundColor(Theme.text).lineLimit(1)
+                                Text(r.lastBody).font(.cairo(14)).foregroundColor(Theme.muted).lineLimit(1)
                             }
                             Spacer()
                             if let d = r.lastAt {
-                                Text(Self.short(d, lang.isArabic)).font(.system(size: 12)).foregroundColor(Theme.muted)
+                                Text(Self.short(d, lang.isArabic)).font(.cairo(12)).foregroundColor(Theme.muted)
                             }
                         }
                         .padding(12).frame(maxWidth: .infinity).glassPanel()
@@ -133,7 +133,7 @@ struct FilterChip: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(text).font(.system(size: 14, weight: .medium))
+            Text(text).font(.cairo(14, "Cairo-Regular"))
                 .foregroundColor(on ? .black : Theme.text)
                 .padding(.horizontal, 14).padding(.vertical, 7)
                 .background(on ? Theme.navChat : Theme.panel)
