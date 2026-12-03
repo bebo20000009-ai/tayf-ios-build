@@ -148,6 +148,7 @@ struct GroupInfoView: View {
 
     private func load() async {
         if Preview.on {
+            link = "https://gettayf.pages.dev/#join/PREVIEWTOKEN"
             members = [GroupMember(id: API.userId() ?? "me", displayName: "Bebo Preview", username: "preview_user"),
                        GroupMember(id: "2", displayName: "Sample One", username: "sample_one"),
                        GroupMember(id: "3", displayName: "Sample Two", username: "sample_two")]
