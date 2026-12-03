@@ -76,9 +76,17 @@ struct InvitesView: View {
         do {
             var out: [InviteRow] = []
             if let g = try? await API.get("social_invitations?select=id,group_id&recipient_id=eq.\(me)&status=eq.pending&order=created_at.desc&limit=100") {
+                let gids = g.compactMap { $0["group_id"] as? String }
+                var names: [String: String] = [:]
+                if !gids.isEmpty,
+                   let groups = try? await API.get("social_groups?select=id,name&id=in.(\(gids.joined(separator: ",")))") {
+                    for gr in groups {
+                        if let gid = gr["id"] as? String { names[gid] = gr["name"] as? String }
+                    }
+                }
                 out += g.compactMap { r in
-                    guard let id = r["id"] as? String else { return nil }
-                    return InviteRow(id: "g:" + id, title: (r["group_id"] as? String) ?? "", subtitle: "", isGroup: true)
+                    guard let id = r["id"] as? String, let gid = r["group_id"] as? String else { return nil }
+                    return InviteRow(id: "g:" + id, title: names[gid] ?? gid, subtitle: "", isGroup: true)
                 }
             }
             if let o = try? await API.get("outing_invitations?select=id,outing_id,user_id,initiator,status&status=eq.pending&order=created_at.desc&limit=100") {
