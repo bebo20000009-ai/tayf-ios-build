@@ -36,6 +36,36 @@ enum API {
         } catch let e as APIError { throw e } catch { throw APIError.network }
     }
 
+    static func upload(_ path: String, _ data: Data, contentType: String) async throws {
+        guard let url = URL(string: Config.supabaseURL + "/storage/v1/object/" + path) else { throw APIError.network }
+        var r = URLRequest(url: url)
+        r.httpMethod = "PUT"
+        r.timeoutInterval = 60
+        r.setValue(Config.anonKey, forHTTPHeaderField: "apikey")
+        r.setValue("Bearer " + (token ?? Config.anonKey), forHTTPHeaderField: "Authorization")
+        r.setValue(contentType, forHTTPHeaderField: "Content-Type")
+        r.setValue("true", forHTTPHeaderField: "x-upsert")
+        r.setValue("0", forHTTPHeaderField: "cache-control")
+        r.httpBody = data
+        do {
+            let (_, resp) = try await URLSession.shared.data(for: r)
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 401 { throw APIError.unauthorized }
+            guard (200..<300).contains(code) else { throw APIError.server(code) }
+        } catch let e as APIError { throw e } catch { throw APIError.network }
+    }
+
+    static func imageData(_ path: String) async -> Data? {
+        guard let url = URL(string: Config.supabaseURL + "/storage/v1/object/authenticated/" + path) else { return nil }
+        var r = URLRequest(url: url)
+        r.timeoutInterval = 30
+        r.setValue(Config.anonKey, forHTTPHeaderField: "apikey")
+        r.setValue("Bearer " + (token ?? Config.anonKey), forHTTPHeaderField: "Authorization")
+        guard let (d, resp) = try? await URLSession.shared.data(for: r),
+              let code = (resp as? HTTPURLResponse)?.statusCode, (200..<300).contains(code) else { return nil }
+        return d
+    }
+
     static func get(_ path: String) async throws -> [[String: Any]] {
         let d = try await request("/rest/v1/" + path, method: "GET")
         return (try? JSONSerialization.jsonObject(with: d) as? [[String: Any]]) ?? []
