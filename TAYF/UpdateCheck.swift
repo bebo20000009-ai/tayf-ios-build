@@ -98,14 +98,14 @@ struct UpdateSheet: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 14) {
                 Image(systemName: "arrow.down.circle.fill")
-                    .font(.system(size: 44)).foregroundColor(Theme.accent).padding(.top, 8)
-                Text(lang.t("updateTitle")).font(.system(size: 24, weight: .heavy))
+                    .font(.cairo(44)).foregroundColor(Theme.accent).padding(.top, 8)
+                Text(lang.t("updateTitle")).font(.cairo(24, "Cairo-ExtraBold"))
                     .foregroundColor(Theme.text).multilineTextAlignment(.center)
-                Text(bodyText).font(.system(size: 15)).foregroundColor(Theme.text)
+                Text(bodyText).font(.cairo(15)).foregroundColor(Theme.text)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 let notes = lang.isArabic ? update.notesAr : update.notesEn
                 if !notes.isEmpty {
-                    Text(notes).font(.system(size: 13)).foregroundColor(Theme.muted)
+                    Text(notes).font(.cairo(13)).foregroundColor(Theme.muted)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity).padding(14).glassPanel()
                 }
@@ -114,7 +114,7 @@ struct UpdateSheet: View {
                     UIApplication.shared.open(update.url)
                     if !update.required { dismiss() }
                 } label: {
-                    Text(lang.t("updateNow")).font(.system(size: 17, weight: .semibold)).foregroundColor(.black)
+                    Text(lang.t("updateNow")).font(.cairo(17, "Cairo-Bold")).foregroundColor(.black)
                         .frame(maxWidth: .infinity).frame(height: 52)
                         .background(Theme.accent).clipShape(Capsule())
                 }
@@ -123,7 +123,7 @@ struct UpdateSheet: View {
                         UpdateCheck.snooze(update.id)
                         dismiss()
                     } label: {
-                        Text(lang.t("updateLater")).font(.system(size: 16)).foregroundColor(Theme.muted)
+                        Text(lang.t("updateLater")).font(.cairo(16)).foregroundColor(Theme.muted)
                             .frame(maxWidth: .infinity).frame(height: 44)
                     }
                 }
