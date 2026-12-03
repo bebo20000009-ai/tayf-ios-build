@@ -53,7 +53,8 @@ struct GateView: View {
 }
 
 struct Splash<Content: View>: View {
-    @ViewBuilder var content: Content
+    let content: Content
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
     var body: some View {
         ZStack { Theme.background.ignoresSafeArea(); content }
     }
