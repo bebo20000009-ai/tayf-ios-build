@@ -15,6 +15,8 @@ struct ChatsView: View {
     @State private var filter = 0          // 0 all, 1 outings/groups, 2 people
     @State private var loading = true
     @State private var failed = false
+    @State private var open: ChatRow? = ProcessInfo.processInfo.environment["TAYF_PREVIEW_CHAT"] == "1"
+        ? ChatRow(id: "1", title: "Sample group (CI fixture)", kind: "group", lastBody: "See you there", lastAt: nil) : nil
 
     private var shown: [ChatRow] {
         switch filter {
@@ -42,6 +44,7 @@ struct ChatsView: View {
                     }.padding(.top, 40)
                 } else {
                     ForEach(shown) { r in
+                        Button { open = r } label: {
                         HStack(spacing: 12) {
                             Avatar(name: r.title)
                             VStack(alignment: .leading, spacing: 3) {
@@ -54,6 +57,7 @@ struct ChatsView: View {
                             }
                         }
                         .padding(12).frame(maxWidth: .infinity).glassPanel()
+                        }
                     }
                 }
             }
@@ -61,6 +65,9 @@ struct ChatsView: View {
         }
         .refreshable { await load() }
         .task { await load() }
+        .fullScreenCover(item: $open) { r in
+            ChatView(groupId: r.id, title: r.title, isGroup: r.kind != "dm")
+        }
     }
 
     static func short(_ d: Date, _ ar: Bool) -> String {
