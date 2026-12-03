@@ -33,12 +33,13 @@ enum Tab: Int, CaseIterable {
 struct RootTabs: View {
     @EnvironmentObject var lang: Lang
     @State private var tab: Tab = .discover   // Discover is the default tab
+    @State private var showProfile = ProcessInfo.processInfo.environment["TAYF_PREVIEW_PROFILE"] == "1"
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
-                if tab == .discover { DiscoverHeader() }
+                if tab == .discover { DiscoverHeader(onProfile: { showProfile = true }) }
                 if tab == .discover {
                     DiscoverView()
                 } else {
@@ -56,18 +57,22 @@ struct RootTabs: View {
             LiquidNav(selected: $tab)
                 .padding(.horizontal, 16).padding(.bottom, 8)
         }
+        .fullScreenCover(isPresented: $showProfile) { ProfileView() }
     }
 }
 
 struct DiscoverHeader: View {
     @EnvironmentObject var lang: Lang
+    var onProfile: () -> Void
     var body: some View {
         HStack {
             Text(lang.t("discover")).font(.system(size: 34, weight: .heavy)).foregroundColor(Theme.text)
             Spacer()
             Image(systemName: "bell").foregroundColor(Theme.muted)
-            Circle().fill(Theme.panel).frame(width: 34, height: 34)
-                .overlay(Circle().stroke(Theme.hairline, lineWidth: 1))
+            Button(action: onProfile) {
+                Circle().fill(Theme.panel).frame(width: 34, height: 34)
+                    .overlay(Circle().stroke(Theme.hairline, lineWidth: 1))
+            }
         }
         .padding(.horizontal, 20).padding(.top, 8)
     }
