@@ -1,4 +1,4 @@
-name: Build unsigned iOS IPA (SwiftUI)
+name: Build iOS (SwiftUI)
 on:
   workflow_dispatch:
   push:
@@ -8,62 +8,48 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate skeleton sources
+      - name: Asset catalog from icon.png
         run: |
-          mkdir -p TAYF
-          cat > TAYF/TAYFApp.swift <<'SWIFT'
-          import SwiftUI
-          @main
-          struct TAYFApp: App {
-              var body: some Scene { WindowGroup { ContentView() } }
-          }
-          SWIFT
-          cat > TAYF/ContentView.swift <<'SWIFT'
-          import SwiftUI
-          struct ContentView: View {
-              var body: some View {
-                  ZStack {
-                      Color.black.ignoresSafeArea()
-                      VStack(spacing: 12) {
-                          Text("طيف").font(.system(size: 56, weight: .bold)).foregroundColor(.white)
-                          Text("TAYF").foregroundColor(.gray)
-                      }
-                  }
-              }
-          }
-          SWIFT
-          cat > project.yml <<'YML'
-          name: TAYF
-          options:
-            bundleIdPrefix: com.tayf
-            deploymentTarget:
-              iOS: "16.0"
-          targets:
-            TAYF:
-              type: application
-              platform: iOS
-              sources: [TAYF]
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.tayf.app
-                  PRODUCT_NAME: TAYF
-                  MARKETING_VERSION: 1.0.0
-                  CURRENT_PROJECT_VERSION: 1
-                  GENERATE_INFOPLIST_FILE: YES
-                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
-                  INFOPLIST_KEY_CFBundleDisplayName: TAYF
-                  TARGETED_DEVICE_FAMILY: "1,2"
-          YML
+          A=TAYF/Assets.xcassets
+          mkdir -p $A/AppIcon.appiconset $A/Mascot.imageset
+          cp icon.png $A/AppIcon.appiconset/icon.png
+          cp icon.png $A/Mascot.imageset/mascot.png
+          echo '{"info":{"author":"xcode","version":1}}' > $A/Contents.json
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > $A/AppIcon.appiconset/Contents.json
+          echo '{"images":[{"filename":"mascot.png","idiom":"universal"}],"info":{"author":"xcode","version":1}}' > $A/Mascot.imageset/Contents.json
       - run: brew install xcodegen && xcodegen generate
-      - name: Build unsigned archive
+      - name: Build for simulator
+        run: |
+          xcodebuild -project TAYF.xcodeproj -scheme TAYF -configuration Debug \
+            -sdk iphonesimulator -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO build | tail -25
+      - name: Simulator screenshots
+        run: |
+          mkdir -p shots
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE '[0-9A-F-]{36}')
+          echo "device $UDID"
+          xcrun simctl boot $UDID
+          xcrun simctl bootstatus $UDID -b
+          xcrun simctl install $UDID build/sim/Build/Products/Debug-iphonesimulator/TAYF.app
+          xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/01-login-en.png
+          xcrun simctl terminate $UDID com.tayf.app
+          SIMCTL_CHILD_TAYF_LANG=ar xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/02-login-ar.png
+          xcrun simctl terminate $UDID com.tayf.app
+          SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/03-home-en.png
+          xcrun simctl terminate $UDID com.tayf.app
+          SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 SIMCTL_CHILD_TAYF_LANG=ar xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/04-home-ar.png
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/*.png
+      - name: Unsigned archive and IPA
         run: |
           xcodebuild -project TAYF.xcodeproj -scheme TAYF -configuration Release \
             -sdk iphoneos -archivePath $PWD/build/TAYF.xcarchive \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive
-      - name: Package IPA
-        run: |
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive | tail -5
           cd build && mkdir Payload && cp -R TAYF.xcarchive/Products/Applications/TAYF.app Payload/
-          zip -qry TAYF-unsigned.ipa Payload && ls -la TAYF-unsigned.ipa && unzip -l TAYF-unsigned.ipa | tail -5
+          zip -qry TAYF-unsigned.ipa Payload && ls -la TAYF-unsigned.ipa && unzip -l TAYF-unsigned.ipa | tail -12
       - uses: actions/upload-artifact@v4
         with:
           name: TAYF-unsigned-ipa
