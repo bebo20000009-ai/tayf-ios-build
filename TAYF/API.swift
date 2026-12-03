@@ -1,0 +1,47 @@
+import Foundation
+
+enum APIError: Error { case unauthorized, network, server(Int) }
+
+/// PostgREST + RPC client. Only an auth-invalid response (401) may clear the session.
+enum API {
+    static var token: String? { Keychain.read("access_token") }
+
+    static func userId() -> String? {
+        guard let t = token else { return nil }
+        let parts = t.split(separator: ".")
+        guard parts.count > 1 else { return nil }
+        var b = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while b.count % 4 != 0 { b += "=" }
+        guard let d = Data(base64Encoded: b),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
+        return j["sub"] as? String
+    }
+
+    private static func request(_ path: String, method: String, body: Any? = nil, prefer: String? = nil) async throws -> Data {
+        guard let url = URL(string: Config.supabaseURL + path) else { throw APIError.network }
+        var r = URLRequest(url: url)
+        r.httpMethod = method
+        r.timeoutInterval = 20
+        r.setValue(Config.anonKey, forHTTPHeaderField: "apikey")
+        r.setValue("Bearer " + (token ?? Config.anonKey), forHTTPHeaderField: "Authorization")
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let p = prefer { r.setValue(p, forHTTPHeaderField: "Prefer") }
+        if let b = body { r.httpBody = try JSONSerialization.data(withJSONObject: b) }
+        do {
+            let (d, resp) = try await URLSession.shared.data(for: r)
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 401 { throw APIError.unauthorized }
+            guard (200..<300).contains(code) else { throw APIError.server(code) }
+            return d
+        } catch let e as APIError { throw e } catch { throw APIError.network }
+    }
+
+    static func get(_ path: String) async throws -> [[String: Any]] {
+        let d = try await request("/rest/v1/" + path, method: "GET")
+        return (try? JSONSerialization.jsonObject(with: d) as? [[String: Any]]) ?? []
+    }
+    @discardableResult
+    static func rpc(_ name: String, _ args: [String: Any]) async throws -> Data {
+        try await request("/rest/v1/rpc/" + name, method: "POST", body: args)
+    }
+}
