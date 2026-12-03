@@ -57,7 +57,7 @@ struct FeedView: View {
                 }
                 ForEach(posts) { p in
                     card(p)
-                        .onAppear { if p.id == posts.last?.id { Task { await load(more: true) } } }
+                        .onAppear { if p.id == posts.last?.id { Task { await load(next: true) } } }
                 }
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
@@ -126,7 +126,7 @@ struct FeedView: View {
         }
     }
 
-    private func load(more: Bool = false) async {
+    private func load(next: Bool = false) async {
         if Preview.on {
             // CI screenshot fixture only.
             posts = [
@@ -138,15 +138,15 @@ struct FeedView: View {
             loading = false
             return
         }
-        if !more { loading = true; more = true }
+        if !next { loading = true; more = true }
         failed = false
         do {
             var args: [String: Any] = ["p_limit": 20]
-            if more, let before = posts.last?.at { args["p_before"] = isoFrac.string(from: before) }
+            if next, let before = posts.last?.at { args["p_before"] = isoFrac.string(from: before) }
             let d = try await API.rpc("feed_list", args)
             let rows = (try? JSONSerialization.jsonObject(with: d) as? [[String: Any]]) ?? []
             let parsed = rows.compactMap { FeedPost.parse($0) }
-            posts = more ? posts + parsed : parsed
+            posts = next ? posts + parsed : parsed
             if parsed.isEmpty { self.more = false }
             loading = false
         } catch APIError.unauthorized {
