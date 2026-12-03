@@ -1,0 +1,29 @@
+name: TAYF
+options:
+  bundleIdPrefix: com.tayf
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  TAYF:
+    type: application
+    platform: iOS
+    sources: [TAYF]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tayf.app
+        PRODUCT_NAME: TAYF
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: TAYF/Info.plist
+      properties:
+        CFBundleDisplayName: TAYF
+        CFBundleShortVersionString: "1.0.0"
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.tayf.app
+            CFBundleURLSchemes: [com.tayf.app]
