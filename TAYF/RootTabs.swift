@@ -36,12 +36,13 @@ struct RootTabs: View {
     @State private var showProfile = ProcessInfo.processInfo.environment["TAYF_PREVIEW_PROFILE"] == "1"
     @State private var showDash = ProcessInfo.processInfo.environment["TAYF_PREVIEW_DASH"] == "1"
     @State private var showInvites = ProcessInfo.processInfo.environment["TAYF_PREVIEW_INVITES"] == "1"
+    @State private var inviteCount = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
-                if tab == .discover { DiscoverHeader(onProfile: { showProfile = true }, onBell: { showInvites = true }) }
+                if tab == .discover { DiscoverHeader(onProfile: { showProfile = true }, onBell: { showInvites = true }, badge: inviteCount) }
                 switch tab {
                 case .discover: DiscoverView()
                 case .myOutings: MyOutingsView()
@@ -56,6 +57,21 @@ struct RootTabs: View {
         .fullScreenCover(isPresented: $showProfile) { ProfileView() }
         .fullScreenCover(isPresented: $showDash) { DashboardView() }
         .sheet(isPresented: $showInvites) { InvitesView() }
+        .task { await pollInvites() }
+    }
+
+    // The Android build polls the invite badge every 30 seconds; this does the same.
+    private func pollInvites() async {
+        if ProcessInfo.processInfo.environment["TAYF_PREVIEW_HOME"] == "1" { return }
+        while !Task.isCancelled {
+            if let me = API.userId() {
+                let g = (try? await API.get("social_invitations?select=id&recipient_id=eq.\(me)&status=eq.pending&limit=100"))?.count ?? 0
+                let o = (try? await API.get("outing_invitations?select=id,user_id&status=eq.pending&limit=100"))?
+                    .filter { ($0["user_id"] as? String) == me }.count ?? 0
+                inviteCount = g + o
+            }
+            try? await Task.sleep(nanoseconds: 30_000_000_000)
+        }
     }
 }
 
@@ -63,12 +79,18 @@ struct DiscoverHeader: View {
     @EnvironmentObject var lang: Lang
     var onProfile: () -> Void
     var onBell: () -> Void
+    var badge: Int = 0
     var body: some View {
         HStack {
             Text(lang.t("discover")).font(.system(size: 34, weight: .heavy)).foregroundColor(Theme.text)
             Spacer()
             Button(action: onBell) {
-                Image(systemName: "bell").foregroundColor(Theme.muted)
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "bell").foregroundColor(Theme.muted)
+                    if badge > 0 {
+                        Circle().fill(Theme.navSearch).frame(width: 7, height: 7).offset(x: 3, y: -2)
+                    }
+                }
             }
             Button(action: onProfile) {
                 Circle().fill(Theme.panel).frame(width: 34, height: 34)
