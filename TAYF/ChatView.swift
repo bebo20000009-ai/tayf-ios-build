@@ -52,6 +52,7 @@ struct ChatView: View {
                 composer
             }
         }
+        .environment(\.layoutDirection, lang.isArabic ? .rightToLeft : .leftToRight)
         .task { await load() }
     }
 
