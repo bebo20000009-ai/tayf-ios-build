@@ -32,7 +32,7 @@ enum Tab: Int, CaseIterable {
 
 struct RootTabs: View {
     @EnvironmentObject var lang: Lang
-    @State private var tab: Tab = .discover   // Discover is the default tab
+    @State private var tab: Tab = Tab(rawValue: Int(ProcessInfo.processInfo.environment["TAYF_PREVIEW_TAB"] ?? "") ?? 1) ?? .discover   // Discover (1) is the default tab
     @State private var showProfile = ProcessInfo.processInfo.environment["TAYF_PREVIEW_PROFILE"] == "1"
 
     var body: some View {
@@ -40,16 +40,17 @@ struct RootTabs: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
                 if tab == .discover { DiscoverHeader(onProfile: { showProfile = true }) }
-                if tab == .discover {
-                    DiscoverView()
-                } else {
+                switch tab {
+                case .discover: DiscoverView()
+                case .myOutings: MyOutingsView()
+                case .chats: ChatsView()
+                case .search: SearchView()
+                case .forYou:
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text(lang.t(tab.key)).font(.system(size: 34, weight: .heavy))
-                                .foregroundColor(Theme.text)
+                            ScreenTitle(text: lang.t("forYou"))
                             Text("…").foregroundColor(Theme.muted).padding().glassPanel()
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
                     }
                 }
