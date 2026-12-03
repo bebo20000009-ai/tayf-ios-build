@@ -85,15 +85,15 @@ struct OutingCard: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            Text(o.title).font(.system(size: 18, weight: .bold)).foregroundColor(Theme.text)
+            Text(o.title).font(.cairo(18, "Cairo-Bold")).foregroundColor(Theme.text)
             HStack(spacing: 8) {
                 if !o.section.isEmpty { Chip(text: o.section) }
                 if !o.city.isEmpty { Chip(text: o.city) }
                 if let d = o.startsAt { Chip(text: Self.fmt(d, lang.isArabic)) }
             }
             HStack(spacing: 14) {
-                if let b = o.budget { Text("\(lang.t("budgetLabel")): \(b) EGP").font(.system(size: 13)).foregroundColor(Theme.muted) }
-                if let c = o.capacity { Text("\(lang.t("capacityLabel")): \(c)").font(.system(size: 13)).foregroundColor(Theme.muted) }
+                if let b = o.budget { Text("\(lang.t("budgetLabel")): \(b) EGP").font(.cairo(13)).foregroundColor(Theme.muted) }
+                if let c = o.capacity { Text("\(lang.t("capacityLabel")): \(c)").font(.cairo(13)).foregroundColor(Theme.muted) }
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassPanel()
@@ -107,7 +107,7 @@ struct OutingCard: View {
 struct Chip: View {
     let text: String
     var body: some View {
-        Text(text).font(.system(size: 12, weight: .medium)).foregroundColor(Theme.accent)
+        Text(text).font(.cairo(12, "Cairo-Regular")).foregroundColor(Theme.accent)
             .padding(.horizontal, 10).padding(.vertical, 4)
             .background(Theme.accent.opacity(0.14)).clipShape(Capsule())
     }
