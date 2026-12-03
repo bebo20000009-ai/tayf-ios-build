@@ -23,6 +23,7 @@ struct ChatView: View {
     @State private var failed = false
     @State private var loading = true
     @State private var replyTarget: Msg?
+    @State private var showInfo = ProcessInfo.processInfo.environment["TAYF_PREVIEW_GROUPINFO"] == "1"
 
     private var me: String { API.userId() ?? "me" }
 
@@ -53,6 +54,10 @@ struct ChatView: View {
             }
         }
         .environment(\.layoutDirection, lang.isArabic ? .rightToLeft : .leftToRight)
+        .sheet(isPresented: $showInfo) {
+            GroupInfoView(groupId: groupId, title: title)
+                .environmentObject(lang)
+        }
         .task { await load() }
     }
 
@@ -68,6 +73,11 @@ struct ChatView: View {
                 }
             }
             Spacer()
+            if isGroup {
+                Button { showInfo = true } label: {
+                    Image(systemName: "person.2").foregroundColor(Theme.muted)
+                }
+            }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .background(Theme.background)
@@ -223,10 +233,10 @@ struct ChatView: View {
             text = ""; replyTarget = nil; sending = false
             return
         }
-        var body: [String: Any] = ["group_id": groupId, "body": t, "kind": "text", "sender_id": me]
-        if let r = replyTarget { body["reply_to"] = r.id }
+        var args: [String: Any] = ["g": groupId, "message_id": UUID().uuidString, "message_body": t]
+        if let r = replyTarget { args["p_reply_to"] = r.id }
         do {
-            try await API.post("social_messages", body)
+            try await API.rpc("social_send_message", args)
             text = ""; replyTarget = nil
             await load()
         } catch APIError.unauthorized {
