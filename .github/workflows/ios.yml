@@ -57,7 +57,7 @@ jobs:
           xcrun simctl terminate $UDID com.tayf.app
           SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 SIMCTL_CHILD_TAYF_LANG=ar xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/04-home-ar.png
           xcrun simctl terminate $UDID com.tayf.app
-          SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 SIMCTL_CHILD_TAYF_PREVIEW_PROFILE=1 xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/05-profile-en.png
+          SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 SIMCTL_CHILD_TAYF_PREVIEW_PROFILE=1 xcrun simctl launch $UDID com.tayf.app; sleep 9; xcrun simctl io $UDID screenshot shots/05-profile-en.png
           xcrun simctl terminate $UDID com.tayf.app
           SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 SIMCTL_CHILD_TAYF_PREVIEW_PROFILE=1 SIMCTL_CHILD_TAYF_LANG=ar xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/06-profile-ar.png
           xcrun simctl terminate $UDID com.tayf.app || true
@@ -98,6 +98,8 @@ jobs:
           SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 SIMCTL_CHILD_TAYF_PREVIEW_TAB=4 xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/09-search-en.png
           xcrun simctl terminate $UDID com.tayf.app
           SIMCTL_CHILD_TAYF_PREVIEW_HOME=1 SIMCTL_CHILD_TAYF_PREVIEW_TAB=3 SIMCTL_CHILD_TAYF_LANG=ar xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/10-chats-ar.png
+          xcrun simctl terminate $UDID com.tayf.app || true
+          sleep 1
           SIMCTL_CHILD_TAYF_PREVIEW_UPDATE=1 xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/26-update-en.png
           xcrun simctl terminate $UDID com.tayf.app || true
           SIMCTL_CHILD_TAYF_PREVIEW_UPDATE=1 SIMCTL_CHILD_TAYF_LANG=ar xcrun simctl launch $UDID com.tayf.app; sleep 5; xcrun simctl io $UDID screenshot shots/27-update-ar.png
