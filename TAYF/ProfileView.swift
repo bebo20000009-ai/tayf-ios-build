@@ -14,6 +14,7 @@ struct ProfileView: View {
     @State private var saving = false
     @State private var notice = ""            // string key of the result message
     @State private var showSettings = ProcessInfo.processInfo.environment["TAYF_PREVIEW_SETTINGS"] == "1"
+    @State private var showSupport = ProcessInfo.processInfo.environment["TAYF_PREVIEW_SUPPORT"] == "1"
 
     var body: some View {
         ZStack {
@@ -85,6 +86,8 @@ struct ProfileView: View {
 
                     VStack(spacing: 0) {
                         Row(title: lang.t("settingsTitle"), chevron: true) { showSettings = true }
+                        Divider().background(Theme.hairline)
+                        Row(title: lang.t("supportTitle"), chevron: true) { showSupport = true }
                     }.glassPanel()
 
                     VStack(spacing: 0) {
@@ -111,6 +114,7 @@ struct ProfileView: View {
             }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(isPresented: $showSupport) { SupportView() }
         .task { await load() }
         .task(id: username) { await checkHandle() }
     }
