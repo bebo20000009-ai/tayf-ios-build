@@ -41,17 +41,7 @@ struct DashboardView: View {
                             }
                         }.glassPanel()
 
-                        VStack(spacing: 0) {
-                            ForEach(Array(["users", "groups", "outings_total", "outings_pending"].enumerated()), id: \.offset) { i, f in
-                                if i > 0 { Divider().background(Theme.hairline) }
-                                HStack {
-                                    Text(f.replacingOccurrences(of: "_", with: " ")).font(.system(size: 15)).foregroundColor(Theme.text)
-                                    Spacer()
-                                    Text("\(stats[f] as? Int ?? 0)").font(.system(size: 17, weight: .semibold)).foregroundColor(Theme.accent)
-                                }
-                                .padding(.horizontal, 16).frame(height: 52)
-                            }
-                        }.glassPanel()
+
                     }
                 }
                 .padding(20)
