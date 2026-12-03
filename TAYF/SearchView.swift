@@ -20,14 +20,14 @@ struct SearchView: View {
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .foregroundColor(Theme.text)
                 }.padding(14).glassPanel()
-                if failed { Text(lang.t("usernameSearchError")).foregroundColor(.red).font(.system(size: 14)) }
+                if failed { Text(lang.t("usernameSearchError")).foregroundColor(.red).font(.cairo(14)) }
                 else if searched && hits.isEmpty { Text(lang.t("noResults")).foregroundColor(Theme.muted).padding(.top, 20) }
                 ForEach(hits) { h in
                     HStack(spacing: 12) {
                         Avatar(name: h.username)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("@" + h.username).font(.system(size: 16, weight: .semibold)).foregroundColor(Theme.text)
-                            if !h.displayName.isEmpty { Text(h.displayName).font(.system(size: 13)).foregroundColor(Theme.muted) }
+                            Text("@" + h.username).font(.cairo(16, "Cairo-Bold")).foregroundColor(Theme.text)
+                            if !h.displayName.isEmpty { Text(h.displayName).font(.cairo(13)).foregroundColor(Theme.muted) }
                         }
                         Spacer()
                     }.padding(12).frame(maxWidth: .infinity).glassPanel()
