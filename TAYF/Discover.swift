@@ -53,7 +53,7 @@ struct DiscoverView: View {
             let rows = try await API.get("outing_proposals?select=id,title,section,budget_egp,starts_at,capacity,status,city,cover&order=starts_at.asc&limit=100")
             let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
             let iso2 = ISO8601DateFormatter()
-            outings = rows.compactMap { r in
+            outings = rows.compactMap { (r: [String: Any]) -> Outing? in
                 guard let id = r["id"] as? String else { return nil }
                 let st = r["status"] as? String ?? ""
                 if st == "cancelled" { return nil }
