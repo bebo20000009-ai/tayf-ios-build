@@ -1,0 +1,100 @@
+import SwiftUI
+
+enum Tab: Int, CaseIterable {
+    case forYou, discover, myOutings, chats, search
+    var key: String {
+        switch self {
+        case .forYou: return "forYou"
+        case .discover: return "discover"
+        case .myOutings: return "myOutings"
+        case .chats: return "chatsTab"
+        case .search: return "searchTab"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .forYou: return "sparkles"
+        case .discover: return "safari"
+        case .myOutings: return "calendar"
+        case .chats: return "bubble.left.and.bubble.right"
+        case .search: return "magnifyingglass"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .discover: return Theme.navDiscover
+        case .chats: return Theme.navChat
+        case .search: return Theme.navSearch
+        case .forYou, .myOutings: return Theme.navAccount
+        }
+    }
+}
+
+struct RootTabs: View {
+    @EnvironmentObject var lang: Lang
+    @State private var tab: Tab = .discover   // Discover is the default tab
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Theme.background.ignoresSafeArea()
+            VStack(spacing: 0) {
+                if tab == .discover { DiscoverHeader() }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if tab != .discover {
+                            Text(lang.t(tab.key)).font(.system(size: 34, weight: .heavy))
+                                .foregroundColor(Theme.text)
+                        }
+                        Text("…").foregroundColor(Theme.muted).padding().glassPanel()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
+                }
+            }
+            LiquidNav(selected: $tab)
+                .padding(.horizontal, 16).padding(.bottom, 8)
+        }
+    }
+}
+
+struct DiscoverHeader: View {
+    @EnvironmentObject var lang: Lang
+    var body: some View {
+        HStack {
+            Text(lang.t("discover")).font(.system(size: 34, weight: .heavy)).foregroundColor(Theme.text)
+            Spacer()
+            Image(systemName: "bell").foregroundColor(Theme.muted)
+            Circle().fill(Theme.panel).frame(width: 34, height: 34)
+                .overlay(Circle().stroke(Theme.hairline, lineWidth: 1))
+        }
+        .padding(.horizontal, 20).padding(.top, 8)
+    }
+}
+
+struct LiquidNav: View {
+    @Binding var selected: Tab
+    @Namespace private var blob
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Tab.allCases, id: \.rawValue) { t in
+                ZStack {
+                    if selected == t {
+                        Capsule().fill(t.color.opacity(0.22))
+                            .overlay(Capsule().stroke(t.color.opacity(0.5), lineWidth: 1))
+                            .matchedGeometryEffect(id: "blob", in: blob)
+                    }
+                    Image(systemName: t.symbol).font(.system(size: 20, weight: .medium))
+                        .foregroundColor(selected == t ? t.color : Theme.muted)
+                }
+                .frame(maxWidth: .infinity).frame(height: 52)
+                .contentShape(Rectangle())
+                .onTapGesture { withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) { selected = t } }
+            }
+        }
+        .padding(6)
+        .background(.ultraThinMaterial)
+        .background(Theme.panel.opacity(0.6))
+        .clipShape(Capsule())
+        .overlay(Capsule().stroke(Theme.hairline, lineWidth: 1))
+    }
+}
