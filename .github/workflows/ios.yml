@@ -12,6 +12,7 @@ jobs:
         run: |
           A=TAYF/Assets.xcassets
           mkdir -p $A/AppIcon.appiconset $A/Mascot.imageset
+          python3 -c "import base64;open('icon.png','wb').write(base64.b64decode(open('icon.b64').read()))"
           cp icon.png $A/AppIcon.appiconset/icon.png
           cp icon.png $A/Mascot.imageset/mascot.png
           echo '{"info":{"author":"xcode","version":1}}' > $A/Contents.json
