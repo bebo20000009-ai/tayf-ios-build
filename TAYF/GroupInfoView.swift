@@ -26,7 +26,7 @@ struct GroupInfoView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
-                        Text(title).font(.system(size: 26, weight: .heavy)).foregroundColor(Theme.text).lineLimit(1)
+                        Text(title).font(.system(size: 24, weight: .heavy)).foregroundColor(Theme.text).lineLimit(2)
                         Spacer()
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").foregroundColor(Theme.muted)
