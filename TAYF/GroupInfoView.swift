@@ -74,6 +74,7 @@ struct GroupInfoView: View {
                         Text(lang.t("inviteToGroup")).font(.cairo(15, "Cairo-Bold")).foregroundColor(Theme.text)
                         Text(lang.t("qrExplainer")).font(.cairo(12)).foregroundColor(Theme.muted)
                         if let l = link {
+                            HStack { Spacer(); QRView(text: l); Spacer() }
                             Text(lang.t("inviteLinkLabel")).font(.cairo(12)).foregroundColor(Theme.muted)
                             Text(l).font(.system(size: 13, design: .monospaced)).foregroundColor(Theme.text)
                                 .textSelection(.enabled)
