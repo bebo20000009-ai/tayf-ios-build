@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 
 struct Msg: Identifiable {
     let id: String
@@ -24,6 +25,8 @@ struct ChatView: View {
     @State private var loading = true
     @State private var replyTarget: Msg?
     @State private var showInfo = ProcessInfo.processInfo.environment["TAYF_PREVIEW_GROUPINFO"] == "1"
+    @State private var locating = false
+    @State private var locErr: String?
 
     private var me: String { API.userId() ?? "me" }
 
@@ -162,6 +165,10 @@ struct ChatView: View {
                 Text(lang.t("sendFailed")).font(.system(size: 12)).foregroundColor(Color(hex: 0xFF6B6B))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 4)
             }
+            if let e = locErr {
+                Text(e).font(.system(size: 12)).foregroundColor(Color(hex: 0xFF6B6B))
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 4)
+            }
             HStack(spacing: 10) {
                 TextField("", text: $text, axis: .vertical)
                     .lineLimit(1...4)
@@ -169,6 +176,11 @@ struct ChatView: View {
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .background(Theme.panel)
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                Button { Task { await sendLocation() } } label: {
+                    if locating { ProgressView().tint(Theme.muted).frame(width: 34, height: 40) }
+                    else { Image(systemName: "mappin.and.ellipse").font(.system(size: 17)).foregroundColor(Theme.muted).frame(width: 34, height: 40) }
+                }
+                .disabled(locating)
                 Button { Task { await send() } } label: {
                     Image(systemName: "paperplane.fill")
                         .font(.system(size: 16, weight: .semibold))
@@ -222,6 +234,31 @@ struct ChatView: View {
         } catch APIError.unauthorized {
             session.signOut()
         } catch { loading = false; failed = true }
+    }
+
+    private func sendLocation() async {
+        locErr = nil
+        let status = CLLocationManager().authorizationStatus
+        if status == .denied || status == .restricted { locErr = lang.t("locationPermission"); return }
+        locating = true
+        let loc = await OneShotLocation().request()
+        locating = false
+        guard let loc = loc else { locErr = lang.t("locationUnavailable"); return }
+        if Preview.on {
+            msgs.append(Msg(id: UUID().uuidString, senderId: me, body: "", kind: "location", at: Date(), replyTo: replyTarget?.id))
+            replyTarget = nil
+            return
+        }
+        var args: [String: Any] = ["g": groupId, "message_id": UUID().uuidString, "p_kind": "location",
+                                   "payload": ["lat": loc.coordinate.latitude, "lng": loc.coordinate.longitude]]
+        if let r = replyTarget { args["p_reply_to"] = r.id }
+        do {
+            try await API.rpc("social_send_structured", args)
+            replyTarget = nil
+            await load()
+        } catch APIError.unauthorized {
+            session.signOut()
+        } catch { locErr = lang.t("locationUnavailable") }
     }
 
     private func send() async {
