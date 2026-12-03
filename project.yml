@@ -21,6 +21,7 @@ targets:
       properties:
         CFBundleDisplayName: TAYF
         CFBundleShortVersionString: "1.0.0"
+        NSLocationWhenInUseUsageDescription: TAYF uses your location only when you choose to send it in a chat.
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
