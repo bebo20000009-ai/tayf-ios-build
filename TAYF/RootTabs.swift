@@ -34,6 +34,7 @@ struct RootTabs: View {
     @EnvironmentObject var lang: Lang
     @State private var tab: Tab = Tab(rawValue: Int(ProcessInfo.processInfo.environment["TAYF_PREVIEW_TAB"] ?? "") ?? 1) ?? .discover   // Discover (1) is the default tab
     @State private var showProfile = ProcessInfo.processInfo.environment["TAYF_PREVIEW_PROFILE"] == "1"
+    @State private var showDash = ProcessInfo.processInfo.environment["TAYF_PREVIEW_DASH"] == "1"
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -52,6 +53,7 @@ struct RootTabs: View {
                 .padding(.horizontal, 16).padding(.bottom, 8)
         }
         .fullScreenCover(isPresented: $showProfile) { ProfileView() }
+        .fullScreenCover(isPresented: $showDash) { DashboardView() }
     }
 }
 
