@@ -10,6 +10,14 @@ extension Color {
     }
 }
 
+extension Font {
+    /// Cairo is bundled with the app. Only Regular, Bold and ExtraBold exist as real files on the
+    /// app host, so lighter and medium weights map onto Regular and semibold onto Bold.
+    static func cairo(_ size: CGFloat, _ name: String = "Cairo-Regular") -> Font {
+        .custom(name, size: size)
+    }
+}
+
 enum Theme {
     static let background = Color(hex: 0x07070F)
     static let panel = Color(hex: 0x121325)
