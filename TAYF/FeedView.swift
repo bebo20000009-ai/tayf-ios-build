@@ -64,7 +64,11 @@ struct FeedView: View {
         }
         .refreshable { await load() }
         .task { await load() }
-        .sheet(item: $openComments) { p in CommentsSheet(post: p) }
+        .sheet(item: $openComments) { p in
+            CommentsSheet(post: p)
+                .environmentObject(lang)
+                .environment(\.layoutDirection, lang.isArabic ? .rightToLeft : .leftToRight)
+        }
     }
 
     private func card(_ p: FeedPost) -> some View {
