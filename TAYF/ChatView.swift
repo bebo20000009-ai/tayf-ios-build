@@ -58,7 +58,7 @@ struct ChatView: View {
         }
         .environment(\.layoutDirection, lang.isArabic ? .rightToLeft : .leftToRight)
         .sheet(isPresented: $showInfo) {
-            GroupInfoView(groupId: groupId, title: title)
+            GroupInfoView(groupId: groupId, title: title, isGroup: isGroup, onLeft: { dismiss() })
                 .environmentObject(lang)
         }
         .task { await load() }
