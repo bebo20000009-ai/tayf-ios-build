@@ -107,7 +107,7 @@ struct UsernameView: View {
     var done: () -> Void
     @State private var name = ""
     @State private var busy = false
-    @State private var error: String?
+    @State private var errText: String?
 
     private var valid: Bool {
         let ok = name.range(of: "^[A-Za-z0-9_.]{3,30}$", options: .regularExpression) != nil
@@ -121,7 +121,7 @@ struct UsernameView: View {
                 TextField("", text: $name).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .padding(14).foregroundColor(Theme.text).glassPanel()
                 Text(lang.t("usernameRules")).foregroundColor(Theme.muted).font(.system(size: 13))
-                if let e = error { Text(e).foregroundColor(.red).font(.system(size: 14)) }
+                if let e = errText { Text(e).foregroundColor(.red).font(.system(size: 14)) }
                 Button(action: submit) {
                     Text(lang.t("continueStr")).font(.system(size: 17, weight: .semibold))
                         .foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 52)
@@ -134,10 +134,10 @@ struct UsernameView: View {
     }
 
     private func submit() {
-        busy = true; error = nil
+        busy = true; errText = nil
         Task {
             do { try await API.rpc("set_username", ["new_username": name]); busy = false; done() }
-            catch { busy = false; error = lang.t("usernameSearchError") }
+            catch { busy = false; errText = lang.t("usernameSearchError") }
         }
     }
 }
