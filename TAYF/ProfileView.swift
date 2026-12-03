@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import PhotosUI
 
 struct ProfileView: View {
     @EnvironmentObject var lang: Lang
@@ -15,6 +17,10 @@ struct ProfileView: View {
     @State private var notice = ""            // string key of the result message
     @State private var showSettings = ProcessInfo.processInfo.environment["TAYF_PREVIEW_SETTINGS"] == "1"
     @State private var showSupport = ProcessInfo.processInfo.environment["TAYF_PREVIEW_SUPPORT"] == "1"
+    @State private var avatar: UIImage?
+    @State private var pickItem: PhotosPickerItem?
+    @State private var picking = false
+    @State private var uploading = false
 
     var body: some View {
         ZStack {
@@ -31,7 +37,19 @@ struct ProfileView: View {
                     }
 
                     HStack(spacing: 14) {
-                        Avatar(name: displayName.isEmpty ? username : displayName, size: 64)
+                        Button { picking = true } label: {
+                            ZStack {
+                                Avatar(name: displayName.isEmpty ? username : displayName, size: 64)
+                                if let a = avatar {
+                                    Image(uiImage: a).resizable().scaledToFill()
+                                        .frame(width: 64, height: 64).clipShape(Circle())
+                                }
+                                if uploading {
+                                    Circle().fill(Color.black.opacity(0.5)).frame(width: 64, height: 64)
+                                    ProgressView().tint(.white)
+                                }
+                            }
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(displayName.isEmpty ? lang.t("account") : displayName)
                                 .font(.system(size: 20, weight: .bold)).foregroundColor(Theme.text)
@@ -113,9 +131,14 @@ struct ProfileView: View {
                 .padding(20)
             }
         }
+        .photosPicker(isPresented: $picking, selection: $pickItem, matching: .images)
+        .onChange(of: pickItem) { item in
+            guard let item = item else { return }
+            Task { await uploadAvatar(item) }
+        }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showSupport) { SupportView() }
-        .task { await load() }
+        .task { await load(); await loadAvatar() }
         .task(id: username) { await checkHandle() }
     }
 
@@ -130,6 +153,43 @@ struct ProfileView: View {
         savedUsername = username
         displayName = (r["display_name"] as? String) ?? ""
         gender = (r["gender"] as? String) ?? ""
+    }
+
+    private func loadAvatar() async {
+        if Preview.on { return }
+        guard let uid = API.userId() else { return }
+        if let d = await API.imageData("tayf-profile-avatars/\(uid)/avatar.jpg") {
+            avatar = UIImage(data: d)
+        }
+    }
+
+    private func uploadAvatar(_ item: PhotosPickerItem) async {
+        uploading = true
+        defer { uploading = false }
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let img = UIImage(data: data), let uid = API.userId() else { return }
+        guard let jpeg = Self.shrink(img) else { return }
+        do {
+            try await API.upload("tayf-profile-avatars/\(uid)/avatar.jpg", jpeg, contentType: "image/jpeg")
+            avatar = UIImage(data: jpeg)
+        } catch APIError.unauthorized {
+            session.signOut()
+        } catch { notice = "photoSaveFailed" }
+    }
+
+    static func shrink(_ img: UIImage, maxSide: CGFloat = 1024) -> Data? {
+        let w = img.size.width, h = img.size.height
+        let scale = min(1, maxSide / max(w, h))
+        let size = CGSize(width: w * scale, height: h * scale)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let small = renderer.image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
+        var q: CGFloat = 0.8
+        var data = small.jpegData(compressionQuality: q)
+        while let d = data, d.count > 1_000_000, q > 0.3 {
+            q -= 0.1
+            data = small.jpegData(compressionQuality: q)
+        }
+        return data
     }
 
     private func checkHandle() async {
