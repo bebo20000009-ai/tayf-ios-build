@@ -74,10 +74,10 @@ struct FeedView: View {
     private func card(_ p: FeedPost) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if !p.body.isEmpty {
-                Text(p.body).font(.system(size: 15)).foregroundColor(Theme.text)
+                Text(p.body).font(.cairo(15)).foregroundColor(Theme.text)
             }
             if p.kind == "poll" && !p.question.isEmpty && p.body.isEmpty {
-                Text(p.question).font(.system(size: 15, weight: .semibold)).foregroundColor(Theme.text)
+                Text(p.question).font(.cairo(15, "Cairo-Bold")).foregroundColor(Theme.text)
             }
             if let m = p.media, let u = URL(string: m), m.hasPrefix("http") {
                 AsyncImage(url: u) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
@@ -93,17 +93,17 @@ struct FeedView: View {
                 Button { Task { await toggleLike(p) } } label: {
                     HStack(spacing: 5) {
                         Image(systemName: p.liked ? "heart.fill" : "heart").foregroundColor(p.liked ? Color(hex: 0xFF4D8D) : Theme.muted)
-                        Text("\(p.likes)").font(.system(size: 13)).foregroundColor(Theme.muted)
+                        Text("\(p.likes)").font(.cairo(13)).foregroundColor(Theme.muted)
                     }
                 }
                 Button { openComments = p } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "bubble.right").foregroundColor(Theme.muted)
-                        Text("\(p.comments)").font(.system(size: 13)).foregroundColor(Theme.muted)
+                        Text("\(p.comments)").font(.cairo(13)).foregroundColor(Theme.muted)
                     }
                 }
                 Spacer()
-                if let d = p.at { Text(ChatsView.short(d, lang.isArabic)).font(.system(size: 12)).foregroundColor(Theme.muted) }
+                if let d = p.at { Text(ChatsView.short(d, lang.isArabic)).font(.cairo(12)).foregroundColor(Theme.muted) }
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassPanel()
@@ -119,9 +119,9 @@ struct FeedView: View {
                         .frame(width: geo.size.width * CGFloat(o.votes) / CGFloat(total))
                 }
                 HStack {
-                    Text(o.label).font(.system(size: 14, weight: mine ? .semibold : .regular)).foregroundColor(Theme.text)
+                    Text(o.label).font(.cairo(14, mine ? "Cairo-Bold" : "Cairo-Regular")).foregroundColor(Theme.text)
                     Spacer()
-                    Text("\(o.votes)").font(.system(size: 13)).foregroundColor(Theme.muted)
+                    Text("\(o.votes)").font(.cairo(13)).foregroundColor(Theme.muted)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 9)
             }
@@ -214,7 +214,7 @@ struct CommentsSheet: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack {
-                    Text("\(items.count)").font(.system(size: 17, weight: .semibold)).foregroundColor(Theme.text)
+                    Text("\(items.count)").font(.cairo(17, "Cairo-Bold")).foregroundColor(Theme.text)
                     Spacer()
                     Button { dismiss() } label: {
                         Image(systemName: "xmark").foregroundColor(Theme.muted)
@@ -230,12 +230,12 @@ struct CommentsSheet: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack(spacing: 6) {
                                     Text(c.displayName.isEmpty ? c.username : c.displayName)
-                                        .font(.system(size: 13, weight: .semibold)).foregroundColor(Theme.text)
-                                    if c.mine { Text(lang.t("you")).font(.system(size: 11)).foregroundColor(Theme.accent) }
+                                        .font(.cairo(13, "Cairo-Bold")).foregroundColor(Theme.text)
+                                    if c.mine { Text(lang.t("you")).font(.cairo(11)).foregroundColor(Theme.accent) }
                                 }
-                                Text(c.body).font(.system(size: 14)).foregroundColor(Theme.text)
+                                Text(c.body).font(.cairo(14)).foregroundColor(Theme.text)
                                 if let pid = c.parentId, let parent = items.first(where: { $0.id == pid }) {
-                                    Text(parent.body).font(.system(size: 11)).foregroundColor(Theme.muted).lineLimit(1)
+                                    Text(parent.body).font(.cairo(11)).foregroundColor(Theme.muted).lineLimit(1)
                                 }
                             }
                             .padding(10).frame(maxWidth: .infinity, alignment: .leading).glassPanel()
