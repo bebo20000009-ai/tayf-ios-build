@@ -16,26 +16,26 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
-                        Text(lang.t("ownerDashboard")).font(.system(size: 26, weight: .heavy)).foregroundColor(Theme.text)
+                        Text(lang.t("ownerDashboard")).font(.cairo(26, "Cairo-ExtraBold")).foregroundColor(Theme.text)
                         Spacer()
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").foregroundColor(Theme.muted)
                                 .padding(10).background(Theme.panel).clipShape(Circle())
                         }
                     }
-                    Text(lang.t("ownerDashboardSubtitle")).font(.system(size: 12)).foregroundColor(Theme.muted)
+                    Text(lang.t("ownerDashboardSubtitle")).font(.cairo(12)).foregroundColor(Theme.muted)
 
                     if loading { ProgressView().tint(.white).padding(.top, 30) }
                     else if denied {
-                        Text(lang.t("ownerNotAvailable")).font(.system(size: 14)).foregroundColor(Theme.muted).padding(.top, 20)
+                        Text(lang.t("ownerNotAvailable")).font(.cairo(14)).foregroundColor(Theme.muted).padding(.top, 20)
                     } else {
                         VStack(spacing: 0) {
                             ForEach(Array(fields.enumerated()), id: \.offset) { i, f in
                                 if i > 0 { Divider().background(Theme.hairline) }
                                 HStack {
-                                    Text(lang.t(keys[i])).font(.system(size: 15)).foregroundColor(Theme.text)
+                                    Text(lang.t(keys[i])).font(.cairo(15)).foregroundColor(Theme.text)
                                     Spacer()
-                                    Text("\(stats[f] as? Int ?? 0)").font(.system(size: 17, weight: .semibold)).foregroundColor(Theme.accent)
+                                    Text("\(stats[f] as? Int ?? 0)").font(.cairo(17, "Cairo-Bold")).foregroundColor(Theme.accent)
                                 }
                                 .padding(.horizontal, 16).frame(height: 52)
                             }
