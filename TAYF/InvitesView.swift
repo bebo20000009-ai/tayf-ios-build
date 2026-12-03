@@ -21,7 +21,7 @@ struct InvitesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text(lang.t("invites")).font(.system(size: 30, weight: .heavy)).foregroundColor(Theme.text)
+                        Text(lang.t("invites")).font(.cairo(30, "Cairo-ExtraBold")).foregroundColor(Theme.text)
                         Spacer()
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").foregroundColor(Theme.muted)
@@ -30,24 +30,24 @@ struct InvitesView: View {
                     }
                     if loading { ProgressView().tint(.white).padding(.top, 30) }
                     else if rows.isEmpty {
-                        Text(lang.t("noInvites")).font(.system(size: 14)).foregroundColor(Theme.muted).padding(.top, 20)
+                        Text(lang.t("noInvites")).font(.cairo(14)).foregroundColor(Theme.muted).padding(.top, 20)
                     }
                     ForEach(rows) { r in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(r.isGroup ? lang.t("groupInviteTitle") : lang.t("outingInviteTitle"))
-                                .font(.system(size: 11, weight: .medium)).foregroundColor(Theme.muted)
-                            Text(r.title).font(.system(size: 16, weight: .semibold)).foregroundColor(Theme.text)
+                                .font(.cairo(11, "Cairo-Regular")).foregroundColor(Theme.muted)
+                            Text(r.title).font(.cairo(16, "Cairo-Bold")).foregroundColor(Theme.text)
                             if !r.subtitle.isEmpty {
-                                Text(r.subtitle).font(.system(size: 12)).foregroundColor(Theme.muted)
+                                Text(r.subtitle).font(.cairo(12)).foregroundColor(Theme.muted)
                             }
                             HStack(spacing: 10) {
                                 Button { Task { await answer(r, true) } } label: {
-                                    Text(lang.t("accept")).font(.system(size: 14, weight: .semibold))
+                                    Text(lang.t("accept")).font(.cairo(14, "Cairo-Bold"))
                                         .foregroundColor(.black).frame(maxWidth: .infinity).frame(height: 40)
                                         .background(Theme.accent).clipShape(Capsule())
                                 }
                                 Button { Task { await answer(r, false) } } label: {
-                                    Text(lang.t("decline")).font(.system(size: 14, weight: .medium))
+                                    Text(lang.t("decline")).font(.cairo(14, "Cairo-Regular"))
                                         .foregroundColor(Theme.text).frame(maxWidth: .infinity).frame(height: 40)
                                         .background(Theme.panel).clipShape(Capsule())
                                 }
