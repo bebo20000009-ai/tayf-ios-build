@@ -22,6 +22,10 @@ targets:
         CFBundleDisplayName: TAYF
         CFBundleShortVersionString: "1.0.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UIAppFonts:
+          - cairo-400.ttf
+          - cairo-700.ttf
+          - cairo-800.ttf
         NSLocationWhenInUseUsageDescription: TAYF uses your location only when you choose to send it in a chat.
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
